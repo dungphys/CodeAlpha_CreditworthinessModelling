@@ -34,7 +34,7 @@ This is a hands-on project within the one-month **CodeAlpha** 2026 internship pr
 
 **What is Creditworthiness?** Creditworthiness is an appraisal of a potential borrower's ability and willingness to repay debts by a lender such as a bank (see [Jim Akin (2023) - Experian](https://www.experian.com/blogs/ask-experian/what-is-creditworthiness/)). This can be determined from credit report and demographic information. 
 
-**Why does this matter?** This indicator helps lenders (e.g., banks) make decisions and minimize the financial risks on bab debts. A creditworthy customer will find it easier and cheaper to access credit (and vice versa). 
+**Why does this matter?** This indicator helps lenders (e.g., banks) make decisions and minimize the financial risks on bad debts. A creditworthy customer will find it easier and cheaper to access credit (and vice versa). 
 
 <a id="s02"></a>
 ## <font color="orange"> 2. Data information </font>
@@ -58,7 +58,7 @@ The dataset used in this project is from [Kaggle](https://www.kaggle.com/dataset
 
 | No.| Feature | Description | Group |
 |---|---|---|---|
-| 1 | cliend_ID | client unique id number | Identifier
+| 1 | client_ID | client unique id number | Identifier
 | 2 | person_age | age of borrower in years | Demographics
 | 3 | gender | gender of borrower | Demographics
 | 4 | marital_status | marital status of borrower | Demographics 
@@ -74,7 +74,7 @@ The dataset used in this project is from [Kaggle](https://www.kaggle.com/dataset
 | 14 | city_longitude | longitude coordinate of the city | Demographics
 | 15 | loan_amnt | requested loan amount in USD | Finance
 | 16 | loan_intent | purpose of the loan | Finance
-| 17 | loan_grade | redit grade assigned to the loan (A–G) | Finance
+| 17 | loan_grade | grade assigned to the loan (A–G) | Finance
 | 18 | loan_int_rate | loan interest rate applied (%) | Finance
 | 19 | loan_term_months | term of the loan in months | Finance
 | 20 | loan_percent_income | percentage of income allocated to loan payment | Finance
@@ -95,7 +95,7 @@ The dataset used in this project is from [Kaggle](https://www.kaggle.com/dataset
 
 ### **Basic observation**
 - 29 Attributes:  float (9), int (8), str (12)
-- There are abnormal data in the columns ``person_age`` and ``person_emp_length`` (> 100 years). A check reveals that these abnormal rows are small in size (few rows). So it is safe to remove theme.  
+- There are abnormal data in the columns ``person_age`` and ``person_emp_length`` (> 100 years). A check reveals that these abnormal rows are small in size (few rows). So it is safe to remove them.  
 - No duplicates found
 - Information on city's longitude and latitude can be (and should be) ignored. They just encode the city itself. (By the way, the city is usually not a useful information, as in this case.)  
 - Name normalization:
@@ -124,7 +124,7 @@ Two columns `loan_int_rate` and `person_emp_length_years` have missing values in
 
 So, missing values take a small fraction of total content, but not negligible.
 
-Univariate tests (Mann-Whittney U test for numerics and chi-squared test for categories), supplemented by Benjamini-Hochberg false discovery rate (fdr) correction, show that, with alpha level of 0.05,
+Univariate tests (Mann-Whitney U test for numerics and chi-squared test for categories), supplemented by Benjamini-Hochberg false discovery rate (fdr) correction, show that, with alpha level of 0.05,
 - in the case of `loan_int_rate` one cannot reject H0 that assumes the same distributions/rates among null row and non-null rows -> the missingness pattern in `loan_int_rate` is not likely to associate with other observed variables. The null pattern is likely MCAR. 
 - in the `person_emp_length_years`, one can reject H0 for some variables, such as `person_income_usd` or `other_debt_usd`. There are certain correlation here. The null pattern is likely MAR.
 
@@ -154,7 +154,7 @@ The differences in target distribution among categories in city and state are sm
 
 Home ownership carries useful information related to the target: borrowers with owned house or mortgage are less likely to default. This feature is a useful predictor.
 
-Income has a clear correlation with the loan status: non-default borrowers are likely to have higher income. This os also a good predictor.
+Income has a clear correlation with the loan status: non-default borrowers are likely to have higher income. This is also a good predictor.
 
 ### **Target distribution by financial features**
 
@@ -215,7 +215,7 @@ Train-test stratified split, with test size is 0.2
 
 The performances of three Dummy Classifiers on the test set are reported below
 
-| Strategy | Accuracy | Balanced accurracy (macro-avg recall) | F1 (default/minority) | F1 macro | ROC-AUC | PR-AUC (avg. precision) |
+| Strategy | Accuracy | Balanced accuracy (macro-avg recall) | F1 (default/minority) | F1 macro | ROC-AUC | PR-AUC (avg. precision) |
 |-|-|-|-|-|-|-| 
 |most-frequent| 0.782 | 0.500 | 0.000 | 0.439 |0.500|0.218|
 |stratified (seed=42)| 0.665 | 0.508 | 0.230 | 0.508 | 0.508 | 0.221 |  
@@ -223,9 +223,9 @@ The performances of three Dummy Classifiers on the test set are reported below
 
 Except for `Accuracy`, we should expect higher values for other merics in the above table for a model truly learning something.
 
-**Shallow Tree.** We go to a bit more complex model for the baseline: DecisionTree with fixed hyperparameters: shallow tree's `max_depth=5`, `min_samples_leaf=20`, `random_state=42`, `class_weight="balanced"`, and others are default. We don't keep `max_depth=None, min_samples_leaf=1` to avoid overfitting (memorize rather than generalise). DecisionTree has built-in support for nulls by settting the hyperparameter `splitter='best'` by default. However, here we consider both treatments for nulls: leave them as is, and impute using kNN. Consequently, there are two pipelines. The kNN imputer uses the default k value (`n_neighbors = 5`), weights by (inverse) distance, and adds a null indicator.  
+**Shallow Tree.** We go to a bit more complex model for the baseline: DecisionTree with fixed hyperparameters: shallow tree's `max_depth=5`, `min_samples_leaf=20`, `random_state=42`, `class_weight="balanced"`, and others are default. We don't keep `max_depth=None, min_samples_leaf=1` to avoid overfitting (memorize rather than generalise). DecisionTree has built-in support for nulls by setting the hyperparameter `splitter='best'` by default. However, here we consider both treatments for nulls: leave them as is, and impute using kNN. Consequently, there are two pipelines. The kNN imputer uses the default k value (`n_neighbors = 5`), weights by (inverse) distance, and adds a null indicator.  
 
-The two pipelines together with their performances are shown below. In turns out that the obtained metrics for two pipelines are quite similar, and the pipeline without kNN imputer behave a bit better. Gain in the tables is measured against the strongest of three trivial classifiers (most frequent (always non-default), stratified random, always default) for each metric. DT baselines are substantially and clearly above every no-skill reference (the 95% CI excludes the floor)
+The two pipelines together with their performances are shown below. It turns out that the obtained metrics for two pipelines are quite similar, and the pipeline without kNN imputer behave a bit better. Gain in the tables is measured against the strongest of three trivial classifiers (most frequent (always non-default), stratified random, always default) for each metric. DT baselines are substantially and clearly above every no-skill reference (the 95% CI excludes the floor)
 
 - With kNN imputer:
 
@@ -341,7 +341,7 @@ The top 2 features are the same as the tree feature importance in the case of sh
 To see which features pushed the model toward predicting "default" and which pushed it away, let's look at the direction beeswarm plot below
 
 <center>
-<img src="./images/shap_beeswarm_logit.png"4
+<img src="./images/shap_beeswarm_logit.png"
      alt="nulls distribution" width="400"/> 
 
 Direction of impact
@@ -389,6 +389,26 @@ Now we tune a tree-based model, XGBoost.
 *<font color="gree"> Comparison to DT: </font>* XGBoost beats the DT baseline on 8 of 9 metrics. Recalls on the default class are tied. The gains are largest where ranking quality and positive-class reliability matter most. Precision (1) rises from 0.829 to 0.982 (+15.3pp), the largest gain in the table. When XGBoost flags a positive, it is right about 98.2% of the time, versus 82.9% for the DT. Balanced accuracy improves by +2.1pp, the smallest of the gains. Most of the improvement therefore comes from fewer false positives, not from catching more positives.
 
 *<font color="gree"> Comparison to Logit: </font>* XGBClassifier obviously is better than Logit, with positive gain in all metrics.  
+
+**Feature importance.** SHAP shows that XGBoost relies most on income, loan grade, loan intent, loan-to-income ratio, home ownership, and the engineered high-loan-to-income and rent interaction. The ranking below aggregates one-hot-encoded columns back to their original features and reports mean absolute impact on the predicted log-odds.
+
+<center>
+<img src="./images/shap_rank_xgb.png"
+     alt="XGBoost SHAP feature ranking" width="400"/>
+
+Importance ranking of original features by SHAP values
+</center>
+
+The beeswarm plot below shows the direction of these effects for individual borrowers. Positive SHAP values push the prediction toward default (1), while negative values push it toward non-default (0).
+
+<center>
+<img src="./images/shap_beeswarm_xgb.png"
+     alt="XGBoost SHAP direction beeswarm" width="400"/>
+
+Direction of impact
+</center>
+
+Higher income consistently lowers default risk. In contrast, higher loan-to-income ratios and higher interest rates increase risk; the same pattern appears for the engineered high-loan-to-income-and-rent feature. The plot also shows that home ownership and venture loans tend to reduce predicted default risk, while debt-consolidation and home-improvement loan intents, as well as poorer loan grades, tend to increase it. These findings are consistent with the model's strong ranking performance and also provide an interpretable view of which borrower and loan characteristics drive individual predictions.
 
 **Limitations.** At this operating point the model misses about a quarter of positive cases (about 383 false negatives versus about 19 false positives on 6,515 test samples). If the real cost of a missed positive exceeds that of a false alarm, $F_{\beta}$ ($\beta>1$) is a good replacement for F1. 
 
