@@ -201,8 +201,7 @@ Train-test stratified split, with test size is 0.2
 ### **Preprocessing pipeline**
 
 * Categorical Encoding:
-    - Ordinal Encoding: `loan_grade`
-    - OHE for other categorical features
+    - OHE for categorical features
 * Missing values imputation: kNN imputation
 * Standard scaling for numerical features (for logistic regression and when using kNN with distance weights)
 
@@ -326,6 +325,8 @@ Since F1 depends on the decision threshold, the threshold is tuned jointly with 
 **Results and limitation.** The best CV parameters for threshold and class imbalance are 0.400 and 1.148, respectively.
 
 The tuned logistic regression ranks borrowers better than the shallow tree baseline (with kNN imputer), with higher ROC-AUC (0.904 vs 0.880) and PR-AUC (0.816 vs 0.802). At the chosen threshold the two models are tied on default F1 (0.740 vs 0.738), but they make different trade-offs: the logistic regression gains 7.6 pp of precision on the default class (0.784 vs 0.708) and loses 6.8 pp of recall (0.702 vs 0.770). Similar trade-offs are also observed for macro-averaged recall and precision. This means that, the logit flags fewer borrowers, and those it flags are more likely to be true defaults, but it misses more real defaults.
+
+Compared with the stronger baseline (decision tree without kNN imputation), the tuned logistic regression has a higher ROC-AUC (0.904 vs 0.879) and a similar PR-AUC (0.816 vs 0.815), but lower precision (0.784 vs 0.829), recall (0.702 vs 0.726) and F1 (0.740 vs 0.774) at the chosen thresholds. Tuning therefore did not give a logistic model that clearly outperforms a shallow tree without kNN imputation.
 
 **Feature importance.** The SHAP ranking (log-odds) plot is given below
 
