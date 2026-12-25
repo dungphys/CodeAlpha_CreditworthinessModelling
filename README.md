@@ -5,7 +5,6 @@ Machine Learning Classifiers for Creditworthiness Indicator.
 ***Author***: Anh Dung Le  
 ***Date***: November 2026   
 **License**: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.en)   
-@CodeAlpha Internship
 
 
 ***
@@ -30,7 +29,7 @@ Machine Learning Classifiers for Creditworthiness Indicator.
 <a id="s01"></a>
 ## <font color="orange"> 1. Objective </font>
 
-This is a hands-on project within the one-month **CodeAlpha** 2026 internship program in machine learning. The project aims to explore an available credit risk dataset and build a predictive model to determine the creditworthiness (Good/Bad) of customers based on it.  
+The project aims to explore an available credit risk dataset and build a predictive model to determine the creditworthiness (Good/Bad) of customers based on it.  
 
 **What is Creditworthiness?** Creditworthiness is an appraisal of a potential borrower's ability and willingness to repay debts by a lender such as a bank (see [Jim Akin (2023) - Experian](https://www.experian.com/blogs/ask-experian/what-is-creditworthiness/)). This can be determined from credit report and demographic information. 
 
